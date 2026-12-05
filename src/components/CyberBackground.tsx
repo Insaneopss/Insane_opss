@@ -45,7 +45,7 @@ export const CyberBackground: React.FC = () => {
 
     // Reduce Motion (iPhone setting / Windows "animations off"): do NOT freeze the particles,
     // just make them move gently. A frozen background looked like "particles not working".
-    const motionScale = reduce ? 0.45 : 1;
+    const motionScale = reduce ? 0.8 : 1;
 
     const sprite = makeSprite();
     let w = 0, h = 0, raf = 0, last = 0, lastDraw = 0;
@@ -63,14 +63,14 @@ export const CyberBackground: React.FC = () => {
     const spawn = (anywhere: boolean): P => {
       const r = Math.random();
       const l = r < 0.5 ? 0 : r < 0.82 ? 1 : 2;
-      const speed = [16, 26, 40][l] * motionScale;
+      const speed = [34, 54, 82][l] * motionScale;
       return {
         x: Math.random() * w,
         y: anywhere ? Math.random() * h : h + 20,
-        vx: (Math.random() - 0.5) * 8 * motionScale,
+        vx: (Math.random() - 0.5) * 14 * motionScale,
         vy: -(speed * (0.7 + Math.random() * 0.6)),
         s: [8, 13, 21][l] * (0.8 + Math.random() * 0.5),
-        a: [0.5, 0.7, 0.95][l],
+        a: [0.6, 0.8, 1][l],
         l,
         ph: Math.random() * Math.PI * 2,
         sw: 6 + Math.random() * 16,
@@ -180,6 +180,18 @@ export const CyberBackground: React.FC = () => {
       if (!document.hidden && performance.now() - lastDraw > 2000 && lastDraw !== 0) restart();
       else if (!document.hidden && lastDraw === 0 && performance.now() - lastSeen > 3000) restart();
     }, 2000);
+    // Fallback ticker: if requestAnimationFrame is throttled or paused (in-app browsers, power saving),
+    // keep the particles moving from a plain timer.
+    const ticker = window.setInterval(() => {
+      if (document.hidden) return;
+      const now = performance.now();
+      if (now - lastDraw > 250) {
+        const dt = Math.min((now - (last || now)) / 1000, 0.1);
+        last = now;
+        lastDraw = now;
+        draw(now, dt);
+      }
+    }, 100);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
@@ -187,6 +199,7 @@ export const CyberBackground: React.FC = () => {
     return () => {
       cancelAnimationFrame(raf);
       window.clearInterval(watchdog);
+      window.clearInterval(ticker);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);

@@ -13,15 +13,26 @@
 
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://insane-sensi.vercel.app/" />
+    <meta property="og:url" content="https://insane-opss-live.vercel.app/" />
     <meta property="og:title" content="INSANE SENSI — Free Fire Pro Sensitivity &amp; Headshot Settings" />
     <meta property="og:description" content="Unlock 100% drag headshots with custom DPI and sensitivity tailored to your phone model." />
+
+    
+    <meta property="og:site_name" content="INSANE SENSI" />
+    <meta property="og:image" content="https://insane-opss-live.vercel.app/insane-sensi-og-v2.jpg" />
+    <meta property="og:image:secure_url" content="https://insane-opss-live.vercel.app/insane-sensi-og-v2.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="INSANE SENSI - Free Fire Pro Sensitivity and Headshot Settings" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://insane-opss-live.vercel.app/insane-sensi-og-v2.jpg" />
 
     <!-- Twitter Cards -->
     <meta name="twitter:title" content="INSANE SENSI — Free Fire Sensi" />
     <meta name="twitter:description" content="Top-tier Free Fire headshot settings, custom DPI calibration, and touch sensitivity." />
 
-    <link rel="canonical" href="https://insane-sensi.vercel.app/" />
+    <link rel="canonical" href="https://insane-opss-live.vercel.app/" />
     
     <!-- Google Fonts: Poppins & Rajdhani -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,9 +48,9 @@
       "@graph": [
         {
           "@type": "Organization",
-          "@id": "https://insane-sensi.vercel.app/#organization",
+          "@id": "https://insane-opss-live.vercel.app/#organization",
           "name": "INSANE SENSI",
-          "url": "https://insane-sensi.vercel.app/",
+          "url": "https://insane-opss-live.vercel.app/",
           "logo": "https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=400&auto=format&fit=crop",
           "description": "Premium Free Fire sensitivity calibrations, touch boosters, and pro game configurations.",
           "sameAs": [
@@ -82,11 +93,6 @@
 @keyframes sBar{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
 @media (prefers-reduced-motion:reduce){#splash .s-t,#splash .s-l,#splash .s-s{animation:none!important}}
 </style>
-  <meta property="og:image" content="https://insane-opss-live.vercel.app/insane-sensi-banner.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://insane-opss-live.vercel.app/insane-sensi-banner.jpg">
 </head>
   <body class="bg-[#0B0B0E] text-[#f5f5f5] font-['Poppins',sans-serif] antialiased selection:bg-[#FF1744] selection:text-white min-h-screen overflow-x-hidden">
     <div id="splash"><div class="s-t">INSANE SENSI</div><div class="s-l"></div><div class="s-s">PREMIUM SENSITIVITY</div><div class="s-b"><i></i></div></div>
@@ -98,11 +104,13 @@
           if(done)return;done=1;
           var s=document.getElementById('splash');if(!s)return;
           // short minimum so the logo is seen, but never long
-          var w=Math.max(0,1400-(window.performance&&performance.now?performance.now():0));
+          var w=Math.max(0,900-(window.performance&&performance.now?performance.now():0));
           setTimeout(function(){s.className='out';setTimeout(kill,650)},w);
         };
         // safety nets: app never mounts / script error / iOS back-forward restore
-        setTimeout(window.__hideSplash,4500);
+        setTimeout(window.__hideSplash,2500);
+        window.addEventListener('load',function(){setTimeout(window.__hideSplash,1500)});
+        document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(window.__hideSplash,800)});
         window.addEventListener('error',function(){setTimeout(window.__hideSplash,300)});
         window.addEventListener('pageshow',function(e){if(e.persisted){done=0;window.__hideSplash()}});
       })();

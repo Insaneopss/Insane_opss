@@ -103,7 +103,7 @@ export default function App() {
 
       {/* Main Content with Route Transitions */}
       <main className="flex-grow relative z-10">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentRoute}
             initial={{ opacity: 0 }}
