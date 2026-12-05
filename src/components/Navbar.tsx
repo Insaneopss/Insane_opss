@@ -31,6 +31,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
           onClick={() => handleLinkClick('/')}
           className="flex items-center gap-3 group cursor-pointer text-left focus:outline-none"
         >
+          <img
+            src="/insane-logo.png"
+            alt="INSANE OPS logo"
+            width={40}
+            height={40}
+            decoding="async"
+            className="h-9 w-9 md:h-10 md:w-10 shrink-0 rounded-full object-cover ring-2 ring-[#FF0000]/70 shadow-[0_0_14px_rgba(255,0,0,0.45)]"
+          />
           <span className="text-2xl font-black tracking-tight text-white">
             INSA<span className="text-[#FF0000]">NE</span>
           </span>
