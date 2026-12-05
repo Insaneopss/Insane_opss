@@ -21,7 +21,11 @@ export default function App() {
 
   // Tell the static splash (index.html) that the app is ready
   useEffect(() => {
-    (window as unknown as { __hideSplash?: () => void }).__hideSplash?.();
+    const hide = () => (window as unknown as { __hideSplash?: () => void }).__hideSplash?.();
+    // wait for the first painted frame, then hide (rAF can be paused on iOS, so also use a timeout)
+    const t = window.setTimeout(hide, 600);
+    requestAnimationFrame(() => requestAnimationFrame(hide));
+    return () => window.clearTimeout(t);
   }, []);
 
   // Initialize route from current path or popstate

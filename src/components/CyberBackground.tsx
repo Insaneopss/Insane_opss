@@ -43,6 +43,10 @@ export const CyberBackground: React.FC = () => {
     const cores = nav.hardwareConcurrency || 4;
     const weak = cores <= 2 || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2);
 
+    // Reduce Motion (iPhone setting / Windows "animations off"): do NOT freeze the particles,
+    // just make them move gently. A frozen background looked like "particles not working".
+    const motionScale = reduce ? 0.45 : 1;
+
     const sprite = makeSprite();
     let w = 0, h = 0, raf = 0, last = 0, lastDraw = 0;
     let parts: P[] = [];
@@ -59,11 +63,11 @@ export const CyberBackground: React.FC = () => {
     const spawn = (anywhere: boolean): P => {
       const r = Math.random();
       const l = r < 0.5 ? 0 : r < 0.82 ? 1 : 2;
-      const speed = [7, 12, 19][l];
+      const speed = [16, 26, 40][l] * motionScale;
       return {
         x: Math.random() * w,
         y: anywhere ? Math.random() * h : h + 20,
-        vx: (Math.random() - 0.5) * 5,
+        vx: (Math.random() - 0.5) * 8 * motionScale,
         vy: -(speed * (0.7 + Math.random() * 0.6)),
         s: [8, 13, 21][l] * (0.8 + Math.random() * 0.5),
         a: [0.5, 0.7, 0.95][l],
@@ -112,7 +116,7 @@ export const CyberBackground: React.FC = () => {
         if (p.y > h + 40) p.y = Math.random() * h;
       }
       syncCount();
-      if (reduce || document.hidden) draw(0, 0); // canvas was cleared by the resize
+      if (document.hidden) draw(0, 0); // canvas was cleared by the resize
     };
 
     let resizeQueued = false;
@@ -127,7 +131,7 @@ export const CyberBackground: React.FC = () => {
 
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      if (capped() && t - lastDraw < 30) return;
+      if (capped() && t - lastDraw < 28) return;
       const dt = Math.min((t - (last || t)) / 1000, 0.1);
       last = t;
       lastDraw = t;
@@ -154,21 +158,36 @@ export const CyberBackground: React.FC = () => {
       cancelAnimationFrame(raf);
       if (!document.hidden) {
         last = 0;
-        if (reduce) draw(0, 0);
-        else raf = requestAnimationFrame(frame);
+        raf = requestAnimationFrame(frame);
       }
     };
 
     applySize();
     parts = [];
     syncCount();
-    if (reduce) draw(0, 0);
-    else raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
+
+    // iOS Safari: after back/forward cache restore or app switch the rAF loop can stay dead.
+    const restart = () => {
+      cancelAnimationFrame(raf);
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    };
+    const onPageShow = () => { applySize(); restart(); };
+    // Watchdog: if the loop silently stalls (iOS throttling), kick it again.
+    const lastSeen = performance.now();
+    const watchdog = window.setInterval(() => {
+      if (!document.hidden && performance.now() - lastDraw > 2000 && lastDraw !== 0) restart();
+      else if (!document.hidden && lastDraw === 0 && performance.now() - lastSeen > 3000) restart();
+    }, 2000);
+    window.addEventListener('pageshow', onPageShow);
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
     document.addEventListener('visibilitychange', onVis);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearInterval(watchdog);
+      window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
       document.removeEventListener('visibilitychange', onVis);

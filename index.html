@@ -72,7 +72,7 @@
     }
     </script>
   <style>
-#splash{position:fixed;inset:0;z-index:9999;background:#05050a;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s ease}
+#splash{position:fixed;inset:0;z-index:9999;background:#05050a;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash .s-t{font-family:Rajdhani,'Segoe UI',Roboto,Arial,sans-serif;font-weight:700;font-size:clamp(34px,9vw,60px);letter-spacing:.22em;padding-left:.22em;color:#fff;animation:sIn 1.6s cubic-bezier(.22,1,.36,1) both}
 #splash .s-l{margin-top:18px;height:1px;width:min(70vw,280px);background:linear-gradient(90deg,transparent,#ff2a3c,transparent);transform-origin:center;animation:sLine 1.6s .6s cubic-bezier(.22,1,.36,1) both}
@@ -83,14 +83,27 @@
 @keyframes sLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes sFade{from{opacity:0}to{opacity:.75}}
 @keyframes sBar{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
-@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#splash .s-t,#splash .s-l,#splash .s-s{animation:none!important}}
 </style>
   </head>
   <body class="bg-[#0B0B0E] text-[#f5f5f5] font-['Poppins',sans-serif] antialiased selection:bg-[#FF1744] selection:text-white min-h-screen overflow-x-hidden">
     <div id="splash"><div class="s-t">INSANE SENSI</div><div class="s-l"></div><div class="s-s">PREMIUM SENSITIVITY</div><div class="s-b"><i></i></div></div>
     <script>
-      window.__hideSplash=function(){var s=document.getElementById('splash');if(!s||s.__h)return;s.__h=1;var w=Math.max(0,3800-performance.now());setTimeout(function(){s.className='out';setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s)},1100)},w)};
-      setTimeout(window.__hideSplash,12000);
+      (function(){
+        var done=0;
+        function kill(){var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s)}
+        window.__hideSplash=function(){
+          if(done)return;done=1;
+          var s=document.getElementById('splash');if(!s)return;
+          // short minimum so the logo is seen, but never long
+          var w=Math.max(0,1400-(window.performance&&performance.now?performance.now():0));
+          setTimeout(function(){s.className='out';setTimeout(kill,650)},w);
+        };
+        // safety nets: app never mounts / script error / iOS back-forward restore
+        setTimeout(window.__hideSplash,4500);
+        window.addEventListener('error',function(){setTimeout(window.__hideSplash,300)});
+        window.addEventListener('pageshow',function(e){if(e.persisted){done=0;window.__hideSplash()}});
+      })();
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
