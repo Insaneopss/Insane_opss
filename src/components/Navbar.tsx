@@ -17,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
     { name: 'iOS Sensi', path: '/ios' },
     { name: 'Android Sensi', path: '/android' },
     { name: 'Free Sensi', path: '/free' },
+    { name: 'Contact Support', path: '/contact' },
   ];
 
   const handleLinkClick = (path: PageRoute) => {
